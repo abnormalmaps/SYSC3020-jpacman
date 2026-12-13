@@ -183,7 +183,6 @@ public class Level {
             Square location = unit.getSquare();
             Square destination = location.getSquareAt(direction);
 
-            updateObservers();
             if (destination.isAccessibleTo(unit)) {
                 List<Unit> occupants = destination.getOccupants();
                 unit.occupy(destination);
@@ -191,6 +190,7 @@ public class Level {
                     collisions.collide(unit, occupant);
                 }
             }
+            updateObservers();
         }
     }
 
