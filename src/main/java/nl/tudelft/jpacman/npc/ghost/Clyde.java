@@ -103,8 +103,27 @@ public class Clyde extends Ghost {
 
         List<Direction> path = Navigation.shortestPath(getSquare(), target, this);
         if (path != null && !path.isEmpty()) {
+            double vertical = 0, horizontal = 0;
+            for (Direction d : path) {
+                switch (d) {
+                    case NORTH:
+                        vertical += 1;
+                        break;
+                    case SOUTH:
+                        vertical -= 1;
+                        break;
+                    case WEST:
+                        horizontal += 1;
+                        break;
+                    case EAST:
+                        horizontal -= 1;
+                        break;
+                }
+            }
+            double distance = Math.sqrt(vertical * vertical + horizontal * horizontal);
+
             Direction direction = path.get(0);
-            if (path.size() <= SHYNESS) {
+            if (distance <= SHYNESS) {
                 return Optional.ofNullable(OPPOSITES.get(direction));
             }
             return Optional.of(direction);
