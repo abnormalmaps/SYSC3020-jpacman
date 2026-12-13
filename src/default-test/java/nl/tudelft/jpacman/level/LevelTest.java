@@ -5,12 +5,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
-import nl.tudelft.jpacman.board.Board;
-import nl.tudelft.jpacman.board.Square;
-import nl.tudelft.jpacman.npc.Ghost;
 
 import com.google.common.collect.Lists;
+import nl.tudelft.jpacman.board.Board;
+import nl.tudelft.jpacman.board.BoardFactory;
+import nl.tudelft.jpacman.board.Direction;
+import nl.tudelft.jpacman.board.Square;
+import nl.tudelft.jpacman.npc.Ghost;
+import nl.tudelft.jpacman.npc.ghost.GhostFactory;
+import nl.tudelft.jpacman.points.PointCalculator;
+import nl.tudelft.jpacman.sprite.PacManSprites;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -153,5 +159,32 @@ class LevelTest {
         level.registerPlayer(p2);
         level.registerPlayer(p3);
         verify(p3).occupy(square1);
+    }
+
+    /**
+     * Verifies moving into a ghost notifies observers that the level is lost.
+     */
+    @Test
+    void moveIntoGhostNotifiesLevelLost() {
+        PacManSprites sprites = new PacManSprites();
+        GhostFactory ghostFactory = new GhostFactory(sprites);
+        LevelFactory levelFactory = new LevelFactory(sprites, ghostFactory,
+            mock(PointCalculator.class));
+        MapParser parser = new MapParser(levelFactory, new BoardFactory(sprites));
+        Level parsedLevel = parser.parseMap(Lists.newArrayList("P ."));
+        Player player = new PlayerFactory(sprites).createPacMan();
+        parsedLevel.registerPlayer(player);
+        Ghost parsedGhost = ghostFactory.createBlinky();
+        parsedGhost.occupy(parsedLevel.getBoard().squareAt(1, 0));
+        Level.LevelObserver observer = mock(Level.LevelObserver.class);
+        parsedLevel.addObserver(observer);
+
+        parsedLevel.start();
+        verifyZeroInteractions(observer);
+
+        parsedLevel.move(player, Direction.EAST);
+
+        assertThat(player.isAlive()).isFalse();
+        verify(observer).levelLost();
     }
 }
