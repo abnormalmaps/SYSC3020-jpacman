@@ -56,12 +56,12 @@ class ClydeTest {
     @ParameterizedTest
     @CsvSource({
         "1, 1, 10, 1, EAST",
-        "1, 1, 7, 6, SOUTH",
+        "1, 1, 7, 6, NORTH",
         "19, 1, 1, 1, WEST",
         "2, 2, 6, 2, WEST",
         "10, 10, 2, 10, EAST"
     })
-    void choosesDirectionByManhattanDistance(int clydeX, int clydeY,
+    void choosesDirectionByEuclideanDistance(int clydeX, int clydeY,
                                              int playerX, int playerY,
                                              Direction expected) {
         char[][] map = emptyMap();
