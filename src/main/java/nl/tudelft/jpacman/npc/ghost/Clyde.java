@@ -123,7 +123,7 @@ public class Clyde extends Ghost {
             double distance = Math.sqrt(vertical * vertical + horizontal * horizontal);
 
             Direction direction = path.get(0);
-            if (distance < SHYNESS) {
+            if (distance <= SHYNESS) {
                 return Optional.ofNullable(OPPOSITES.get(direction));
             }
             return Optional.of(direction);
