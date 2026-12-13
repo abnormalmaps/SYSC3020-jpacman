@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import java.util.Arrays;
 import java.util.Optional;
 
+import com.google.common.collect.Lists;
 import nl.tudelft.jpacman.board.BoardFactory;
 import nl.tudelft.jpacman.board.Direction;
 import nl.tudelft.jpacman.level.Level;
@@ -79,6 +80,17 @@ class ClydeTest {
         char[][] map = emptyMap();
         map[10][10] = 'C';
         Level level = parser.parseMap(map);
+        Clyde clyde = Navigation.findUnitInBoard(Clyde.class, level.getBoard());
+
+        assertThat(clyde.nextAiMove()).isEmpty();
+    }
+
+    @Test
+    void hasNoAiMoveWhenPlayerIsUnreachable() {
+        Level level = parser.parseMap(Lists.newArrayList(
+            "#####", "#C#P#", "#####", "#####", "#####"));
+        Player player = playerFactory.createPacMan();
+        level.registerPlayer(player);
         Clyde clyde = Navigation.findUnitInBoard(Clyde.class, level.getBoard());
 
         assertThat(clyde.nextAiMove()).isEmpty();
